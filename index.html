@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Ibel</title>
+<meta name="claude:search" content="A sweet apology page with a short heartfelt message and a question with Yes and No buttons. The No button runs away and finally disappears while Yes grows bigger. A crying cat waits at the top. Pressing Yes shows a dancing happy cat, falling hearts and a cheerful song. Pastel pink, playful, like an interactive card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd6e3,#3a1f2d);--card:light-dark(#fff7fa,#4d2a3c);--ink:light-dark(#4a1f33,#ffe9f1);--soft:light-dark(#8a4a66,#f3bcd1);--pink:#ff6f9e;--pinkd:#e0457b;--mint:#7fd8be;--cat:light-dark(#ffb36b,#ffb36b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(circle at 15% 10%,rgba(255,255,255,.45) 0 60px,transparent 61px),radial-gradient(circle at 90% 85%,rgba(255,255,255,.35) 0 90px,transparent 91px)}
+main{min-height:100%;display:grid;place-items:center;padding:24px 16px}
+.card{width:100%;max-width:560px;background:var(--card);border-radius:28px;padding:28px 22px 30px;box-shadow:0 18px 40px rgba(160,40,90,.18);text-align:center}
+h1{font:700 clamp(30px,7vw,44px)/1.05 Fredoka,sans-serif;margin:8px 0 14px;color:var(--pinkd)}
+p.msg{text-align:start;margin:0 auto 22px;max-width:60ch;color:var(--ink);font-size:16.5px}
+h2{font:600 clamp(22px,5.5vw,28px)/1.2 Fredoka,sans-serif;margin:0 0 18px}
+img.dance{width:min(220px,50vw);height:auto;display:block;margin:0 auto 4px}
+img.sad{width:min(230px,58vw);height:auto;display:block;margin:0 auto;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+svg.cat{width:min(220px,55vw);height:auto;display:block;margin:0 auto}
+.btns{display:flex;justify-content:center;align-items:center;gap:18px;min-height:90px;flex-wrap:wrap}
+button{font:600 20px Fredoka,sans-serif;border:0;border-radius:999px;padding:12px 34px;min-height:48px;cursor:pointer;transition:transform .25s ease,opacity .4s ease;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#yes{background:var(--pink);color:#fff;box-shadow:0 6px 0 var(--pinkd)}
+#yes:active{transform:translateY(3px)}
+#no{background:light-dark(#e9dfe4,#6b4a5a);color:var(--ink);position:relative}
+#no.run{position:fixed;z-index:5;transition:left .18s ease,top .18s ease,transform .25s,opacity .4s}
+.hint{font-size:14px;color:var(--soft);min-height:22px;margin:12px 0 0}
+#done{display:none}
+#done.show{display:block;animation:pop .5s ease}
+#ask.hide{display:none}
+#done h1{font-size:clamp(34px,8vw,52px)}
+#done p{font-size:18px;margin:6px auto 18px;max-width:40ch}
+#music{font-size:15px;padding:8px 20px;min-height:44px;background:var(--mint);color:#174a3d}
+.happy{animation:bounce .9s ease-in-out infinite}
+.tail{transform-origin:150px 168px;animation:wag .5s ease-in-out infinite alternate}
+.heart{position:fixed;top:-40px;pointer-events:none;z-index:1;animation:fall linear forwards}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fall{to{transform:translateY(110vh) rotate(260deg)}}
+@media(prefers-reduced-motion:reduce){.happy,.tail{animation:none}.heart{display:none}}
+</style>
+</head>
+<body>
+<main>
+ <section class="card" id="ask">
+  <img class="sad" src="sadcat.webp" width="320" height="295" alt="A sad cat with teary eyes">
+  <h1>I'm sorry, Ibel</h1>
+  <p class="msg">I'm sorry if I made your mood worse when you're already not feeling well. Instead of making you feel better and bringing a little happiness to your day, I ended up making you upset. That was never my intention, and I feel bad knowing that I made things harder for you when you were already sick. I just wanted to make you happy, not add to what you're going through. I'm really sorry, and I hope you know that I never meant to hurt you.</p>
+  <h2>Will you forgive me?</h2>
+  <div class="btns">
+   <button id="yes" type="button">Yes</button>
+   <button id="no" type="button">No</button>
+  </div>
+  <p class="hint" id="hint"></p>
+ </section>
+
+ <section class="card" id="done" aria-live="polite">
+  <img class="dance" src="happycat.webp" width="259" height="360" alt="A happy cat dancing">
+  <h1>Yaaay! Thank you, Ibel</h1>
+  <p>You just made this cat (and me) the happiest. Please rest well and get better soon. I'll make it up to you.</p>
+  <button id="music" type="button">Pause music</button>
+ </section>
+</main>
+
+<script>
+{
+const yes=document.getElementById('yes'),no=document.getElementById('no'),hint=document.getElementById('hint');
+const lines=['Are you sure?','Pleaseee?','Think again','The cat is crying...','Pretty please?','No is not an option'];
+let tries=0,gone=false,last=0;
+
+function runAway(e){
+  if(e&&e.cancelable)e.preventDefault();
+  if(gone||Date.now()-last<250)return;
+  last=Date.now();
+  tries++;
+  const r=no.getBoundingClientRect();
+  if(!no.classList.contains('run')){
+    no.style.left=r.left+'px';no.style.top=r.top+'px';
+    no.classList.add('run');
+  }
+  const pad=12,w=r.width,h=r.height;
+  const maxX=innerWidth-w-pad,maxY=innerHeight-h-pad;
+  let x,y,n=0;
+  do{x=pad+Math.random()*(maxX-pad);y=pad+Math.random()*(maxY-pad);n++}
+  while(n<20&&Math.hypot(x-r.left,y-r.top)<150);
+  no.style.left=x+'px';no.style.top=y+'px';
+  const s=Math.max(.45,1-tries*.09);
+  no.style.transform='scale('+s+')';
+  yes.style.transform='scale('+(1+tries*.3)+')';
+  hint.textContent=lines[Math.min(tries-1,lines.length-1)];
+  if(tries>=7){
+    gone=true;no.style.opacity='0';no.style.pointerEvents='none';
+    setTimeout(()=>no.remove(),450);
+    hint.textContent='Only one answer left :)';
+  }
+}
+no.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')runAway()});
+no.addEventListener('pointerdown',runAway);
+no.addEventListener('touchstart',runAway,{passive:false});
+no.addEventListener('click',runAway);
+no.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')runAway(e)});
+
+/* music: the uploaded song, looped */
+const audio=new Audio('music.mp3');audio.loop=true;audio.volume=.8;
+let playing=false;
+function startMusic(){audio.play().then(()=>{playing=true}).catch(()=>{playing=false;mb.textContent='Play music'})}
+function stopMusic(){audio.pause();playing=false}
+const mb=document.getElementById('music');
+
+function hearts(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#ff6f9e','#ff9fbf','#e0457b','#ffffff'];
+  for(let i=0;i<40;i++){
+    const s=document.createElement('div');s.className='heart';
+    const z=14+Math.random()*22;
+    s.innerHTML='<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="'+cols[i%4]+'"/></svg>';
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(3+Math.random()*4)+'s';
+    s.style.animationDelay=(Math.random()*2.5)+'s';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),10000);
+  }
+}
+
+yes.addEventListener('click',()=>{
+  startMusic();
+  if(no.isConnected)no.remove();
+  document.getElementById('ask').classList.add('hide');
+  document.getElementById('done').classList.add('show');
+  hearts();
+  window.scrollTo(0,0);
+});
+mb.addEventListener('click',()=>{
+  if(playing){stopMusic();mb.textContent='Play music'}else{startMusic();mb.textContent='Pause music'}
+});
+}
+</script>
+</body>
+</html>
